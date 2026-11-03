@@ -3,6 +3,7 @@ import { drawPremium, loadPremiumAssets } from './premium';
 import { drawPortraitCover } from './portrait';
 import { drawFeedback } from './feedback';
 import { drawStationery, loadStationeryAssets } from './stationery';
+import { drawTeacherSignature } from './signature';
 
 type Context = CanvasRenderingContext2D;
 let studyBackground: HTMLImageElement | undefined;
@@ -133,7 +134,7 @@ export function drawStory(canvas: HTMLCanvasElement, t: Template, page: StoryPag
   }
   // Body bounds are identical across templates; headers and photos never compete with feedback.
   drawFeedback(c,page,textInk,textTop,area);
-  type(c,'Timaa Al Ghoul',540,1757,69,id==='terracotta'?'#653d31':ink);
+  drawTeacherSignature(c,540,1757,id==='terracotta'?'#653d31':ink,accent);
   type(c,'MATHEMATICS TEACHER',540,1804,18,id==='terracotta'?'#9c7052':accent,false,'center',true);
   if(phone)type(c,'0537859118',540,1852,23,id==='terracotta'?'#653d31':ink,false);
   if(count>1)type(c,`${index+1} / ${count}`,975,1889,16,accent,false,'right');
@@ -181,6 +182,8 @@ function drawGoldenStory(c: Context, t: Template, page: StoryPage, index: number
   // Edge foliage stays outside the feedback's measured column.
   leaf(c,1010,1460,91,'#bf9e68',.65);leaf(c,1040,1533,100,'#bf9e68',-.25);
   rect(c,333,1727,676,165,'#0c181ce8',20);
+  rect(c,65,1745,250,120,'#0c181ce8',20);
+  drawTeacherSignature(c,190,1810,'#edc990','#d9b274',54);
   if(phone){type(c,'☎',401,1786,39,'#deb87c',false);type(c,'0537859118',679,1788,55,'#edc990');}
   type(c,'EVERY STUDENT',670,1839,17,'#f3eada',false,'center',true);type(c,'HAS A BRIGHTER FUTURE',670,1872,17,'#f3eada',false,'center',true);
   if(count>1)type(c,`${index+1} / ${count}`,979,1910,16,'#e1c291',false,'right');

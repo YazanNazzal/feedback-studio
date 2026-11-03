@@ -1,4 +1,4 @@
-﻿export const WIDTH = 1080;
+export const WIDTH = 1080;
 export const HEIGHT = 1920;
 export const sample = 'شكراً من القلب مس تيماء على تعبك واهتمامك. أسلوبك في الشرح رائع وبسيط، وقدرتِ تخلي الرياضيات مادة ممتعة ومفهومة. بنتي صارت تحب الدرس وتنتظره، وثقتها بنفسها تحسّنت كثير. ممتنين لوجود معلمة مثلك، الله يعطيكِ ألف عافية 🤍';
 export const templates = [
@@ -116,6 +116,7 @@ export function paginateMessages(values: (string | MessageInput)[], area = 760):
 
 export async function loadFonts() {
   await Promise.all([document.fonts.load('64px Amiri', 'شكراً تيماء الرياضيات'), document.fonts.load('64px Amiri', 'Mathematics 2026'), document.fonts.load('500 90px "Cormorant Garamond"', 'Timaa Al Ghoul'), document.fonts.load('500 23px "DM Sans"'), document.fonts.load('64px "DM Sans"')]);
+  await document.fonts.load('400 68px Allura', 'Timaa Al Ghoul');
   await document.fonts.ready;
 }
 

@@ -1,5 +1,6 @@
 import type { StoryPage } from './renderer';
 import { drawFeedback } from './feedback';
+import { drawTeacherSignature } from './signature';
 
 export const STATIONERY_CHAT_HEIGHT = 1240;
 let background: HTMLImageElement | undefined;
@@ -23,9 +24,10 @@ export function drawStationery(ctx: CanvasRenderingContext2D, page: StoryPage, i
     ctx.fillText('من أحلى الرسائل', 540, 210); ctx.fillText('اللي بتوصلني', 540, 310);
   }
   drawFeedback(ctx, page, '#f5f5f5', 560, STATIONERY_CHAT_HEIGHT);
+  drawTeacherSignature(ctx,540,1850,'#603b40','#ac7278',54);
   if (count > 1) {
     ctx.save(); ctx.font = '24px Arial, sans-serif'; ctx.textAlign = 'center';
     ctx.direction = 'ltr'; ctx.fillStyle = '#624b4c';
-    ctx.fillText(`${index + 1} / ${count}`, 540, 1870); ctx.restore();
+    ctx.fillText(`${index + 1} / ${count}`, 540, 1900); ctx.restore();
   }
 }
