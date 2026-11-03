@@ -27,6 +27,12 @@ function App() {
   const [portrait, setPortrait] = useState<HTMLImageElement>();
   const [showPortrait, setShowPortrait] = useState(true);
   const [pageIndex, setPageIndex] = useState(0);
+  const [mobileView, setMobileView] = useState<'messages' | 'design' | 'preview'>('messages');
+  const mobileNavigation = useRef<HTMLElement>(null);
+  function changeMobileView(view: typeof mobileView) {
+    setMobileView(view);
+    requestAnimationFrame(() => mobileNavigation.current?.scrollIntoView({ block: 'start' }));
+  }
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
   const [sharing, setSharing] = useState(false);
@@ -91,9 +97,11 @@ function App() {
     <header className="flex items-center justify-between"><a className="brand" href="./"><span className="monogram">T<span>AG</span></span><span>Timaa Al Ghoul<small>MATHEMATICS TEACHER</small></span></a><span className="studio-tag"><span /> FEEDBACK STUDIO</span></header>
     <main>
       <div className="intro"><div className="eyebrow"><Sparkles size={14} /> A LITTLE APPRECIATION. BEAUTIFULLY SHARED.</div><h1>Kind words. <em>Beautiful stories.</em></h1><p>Turn meaningful feedback into something worth sharing.</p></div>
-      <div className="workspace">
+      <nav ref={mobileNavigation} className="mobile-navigation" aria-label="خطوات التصميم" dir="rtl">{[{ id: 'messages' as const, label: 'الرسائل' }, { id: 'design' as const, label: 'التصميم' }, { id: 'preview' as const, label: 'المعاينة والحفظ' }].map(view => <button key={view.id} type="button" aria-pressed={mobileView === view.id} onClick={() => changeMobileView(view.id)}>{view.label}</button>)}</nav>
+      <div className="workspace" data-mobile-view={mobileView}>
         <section className="editor">
-          <div className="section-title"><span className="step">01</span><h2>Paste your feedback</h2><span className="hint">Arabic or English</span></div>
+          <div className="messages-section">
+          <div className="section-title"><span className="step">01</span><h2>محادثاتك</h2><span className="hint">عربي أو إنجليزي</span></div>
           <div className="messages-editor">{messages.map((message, index) => <div className="message-editor" key={message.id}>
             <div className="message-editor-heading"><label htmlFor={`feedback-${message.id}`} dir="rtl">رسالة {index + 1}</label>{messages.length > 1 && <button className="remove-message" aria-label={`Delete message ${index + 1}`} onClick={() => { setMessages(previous => previous.filter(item => item.id !== message.id)); setPageIndex(0); }}><Trash2 size={15}/><span>حذف</span></button>}</div>
             <div className="message-direction" role="group" aria-label={`Message ${index + 1} sender`} dir="rtl">{[{ outgoing: false, label: 'رسالة واردة' }, { outgoing: true, label: 'ردّي' }].map(option => <button key={String(option.outgoing)} type="button" aria-label={`${option.outgoing ? 'My reply' : 'Incoming'} ${index + 1}`} aria-pressed={message.outgoing === option.outgoing} onClick={() => { setMessages(previous => previous.map(item => item.id === message.id ? { ...item, outgoing: option.outgoing } : item)); setPageIndex(0); }}>{option.label}</button>)}</div>
@@ -101,16 +109,23 @@ function App() {
           </div>)}</div>
           <div className="message-add-actions"><button className="add-message" aria-label="Add message" onClick={() => { const id = nextMessageId.current++; setMessages(previous => [...previous, { id, text: '', outgoing: false }]); }}><Plus size={17}/><span>إضافة رسالة</span><span className="add-message-caption">Add message</span></button><button className="add-message add-reply" aria-label="Add my reply" onClick={() => { const id = nextMessageId.current++; setMessages(previous => [...previous, { id, text: '', outgoing: true }]); }}><Plus size={17}/><span>إضافة ردّي</span></button></div>
           <div className="textarea-footer"><button className="text-button" onClick={() => { setMessages(previous => previous.map((message, index) => index === 0 ? { ...message, text: sample } : message)); setPageIndex(0); }}>Try an example <ArrowRight size={13}/></button><span>{text.length.toLocaleString()} characters</span></div>
-          <div className="section-title templates-title"><span className="step">02</span><h2>Choose a feeling</h2><span className="hint">{templates.length} curated designs</span></div>
+          <button className="mobile-next" onClick={() => changeMobileView('design')}>اختيار التصميم <ArrowRight size={17}/></button>
+          </div>
+          <div className="design-section">
+          <div className="section-title templates-title"><span className="step">02</span><h2>اختاري التمبلت</h2><span className="hint">{templates.length} تصميم</span></div>
           <div className="template-grid">{templates.map((template, i) => <button key={template.id} className={`template-option ${selected === i ? 'selected' : ''}`} onClick={() => { setSelected(i); setPageIndex(0); }} aria-pressed={selected === i} aria-label={template.name}>
             <div className="mini-card" style={{background: template.bg}}>{thumbnailPage && <Story template={template} page={thumbnailPage} index={0} count={1} phone={phone} portrait={activePortrait} thumbnail/>}{selected === i && <span className="selected-badge"><Check size={11}/></span>}</div><strong>{template.name}</strong><span>{template.mood}</span>
           </button>)}</div>
-          <div className="options"><label><input type="checkbox" checked={phone} onChange={e => setPhone(e.target.checked)}/> Include phone number</label>{portrait ? <label><input type="checkbox" checked={showPortrait} onChange={e => setShowPortrait(e.target.checked)}/> Include portrait</label> : <label className="portrait-upload"><ImagePlus size={15}/> Add teacher portrait<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => choosePortrait(e.target.files?.[0])}/></label>}</div>
+          <div className="options"><label><input type="checkbox" aria-label="Include phone number" checked={phone} onChange={e => setPhone(e.target.checked)}/> إظهار رقم الهاتف</label>{portrait && <label><input type="checkbox" aria-label="Include portrait" checked={showPortrait} onChange={e => setShowPortrait(e.target.checked)}/> <span>Include portrait</span></label>}<label className="portrait-upload"><ImagePlus size={17}/> {portrait ? 'تغيير الصورة' : 'إضافة صورتك'}<input type="file" aria-label="Teacher portrait" accept="image/jpeg,image/png,image/webp" onChange={e => choosePortrait(e.target.files?.[0])}/></label></div>
+          <button className="mobile-next" onClick={() => changeMobileView('preview')}>معاينة وحفظ الصورة <ArrowRight size={17}/></button>
+          </div>
+          <div className="export-section">
           {canShareImages && <><button className="download-button share-button" onClick={shareImage} disabled={!text.trim() || preparedShare?.source !== shareSource || sharing || downloading}><Share2 size={18}/>{sharing ? 'Opening sharing…' : pages.length > 1 ? `Save / share Story ${current + 1}` : 'Save / share image'}<ArrowRight size={17}/></button><p className="save-note">On iPhone, choose “Save Image” to save to Photos.{pages.length > 1 && ' Save each Story using the preview arrows.'}</p></>}
           <button className={`download-button ${canShareImages ? 'secondary-download' : ''}`} onClick={download} disabled={!ready || !text.trim() || downloading || sharing}><ArrowDownToLine size={18}/>{downloading ? 'Preparing your stories…' : pages.length > 1 ? `Download ${pages.length} PNG images` : 'Download PNG'}<ArrowRight size={17}/></button>
           <div className="export-note">1080 × 1920 px <span>·</span> Full-quality PNG <span>·</span> Ready for Instagram</div>
           {pages.length > 1 && <p className="pagination-note">Your feedback continues across {pages.length} Stories. All text is included. Your browser may ask to allow multiple downloads.</p>}
           {error && <p role="alert" className="error">{error}</p>}
+          </div>
         </section>
         <section className="preview-panel"><div className="preview-heading"><span className="eyebrow">YOUR STORY</span><span className="live-tag"><span/> Live preview</span></div><div className="preview-frame">{ready && pages[current] ? <Story template={templates[selected]} page={pages[current]} index={current} count={pages.length} phone={phone} portrait={activePortrait}/> : <div className="loading">Preparing your canvas…</div>}</div>
           <div className="preview-caption"><span>{templates[selected].name}</span><span>9:16 / INSTAGRAM STORY</span></div>

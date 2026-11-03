@@ -36,3 +36,5 @@ Run `node scripts/test-alignment.mjs` for pixel-based left-anchoring checks usin
 
 
 
+
+The mobile editor uses three tabs: **الرسائل** for incoming messages and green outgoing replies, **التصميم** for templates and portrait uploads, and **المعاينة والحفظ** for the Story and export buttons. Use **إضافة ردّي** or a message’s sender control for a right-aligned green bubble with two blue read checks. **Sweet Messages** is the twenty-fourth template, with a cream/pink stationery illustration, Arabic headline, and a taller conversation area. Its locally drawn SVG artwork follows the supplied reference composition; it is not a photographic duplicate. The built-in image-generation attempt was unavailable because the account usage limit was reached. The asset is `public/assets/sweet-messages-background.svg`.

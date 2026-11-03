@@ -67,17 +67,38 @@ try {
   assert.equal(await page.getByRole('button', { name: 'My reply 3', exact: true }).getAttribute('aria-pressed'), 'true');
   await page.waitForTimeout(150);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mobile layout must not scroll horizontally');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: 'test-results/mobile-messages.png', fullPage: true });
+  await page.getByRole('button', { name: 'المعاينة والحفظ', exact: true }).click();
+  assert(await page.locator('.preview-panel').isVisible());
+  assert(!await page.locator('.messages-section').isVisible());
   const preview = await page.locator('canvas.story').evaluate(c => c.toDataURL().split(',')[1]);
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PNG', exact: true }).click();
   await (await pending).saveAs('test-results/whatsapp-multiple.png');
   assert.equal((await readFile('test-results/whatsapp-multiple.png')).toString('base64'), preview);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/messages-mobile.png', fullPage: true });
+  await page.getByRole('button', { name: 'الرسائل', exact: true }).click();
   await page.getByRole('button', { name: 'Delete message 2', exact: true }).click();
   assert.equal(await page.getByRole('textbox').count(), 2);
   assert.equal(await page.getByRole('textbox', { name: 'Feedback 2', exact: true }).inputValue(), 'Thank you so much!');
   await page.getByRole('button', { name: 'Delete message 1', exact: true }).click();
   assert.equal(await page.getByRole('textbox').count(), 1);
   assert.equal(await page.getByRole('textbox', { name: 'Feedback', exact: true }).inputValue(), 'Thank you so much!');
+  await page.getByRole('button', { name: 'التصميم', exact: true }).click();
+  assert(await page.locator('.design-section').isVisible());
+  assert(!await page.locator('.messages-section').isVisible());
+  assert(!await page.locator('.preview-panel').isVisible());
+  await page.getByRole('button', { name: 'Sweet Messages', exact: true }).click();
+  for (const width of [320, 360, 390, 430, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const tab of ['الرسائل', 'التصميم', 'المعاينة والحفظ']) {
+      await page.getByRole('button', { name: tab, exact: true }).click();
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px ${tab}: no horizontal overflow`);
+      const targets = await page.locator('.mobile-navigation button').evaluateAll(buttons => buttons.map(b => b.getBoundingClientRect().height));
+      assert(targets.every(height => height >= 44), 'Mobile tabs must have comfortable touch targets');
+    }
+  }
   console.log('PASS: multiple left-anchored messages, content-sized bubbles, Arabic/English/emoji, long-text preservation, safe bounds, add/delete, mobile layout, and exact PNG export.');
 } finally { await browser.close(); }
