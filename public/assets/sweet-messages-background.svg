@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="desk" x2=".9" y2="1"><stop stop-color="#fff8ed"/><stop offset=".6" stop-color="#f8e6d7"/><stop offset="1" stop-color="#fff1df"/></linearGradient>
+    <linearGradient id="paper" x2="1" y2=".4"><stop stop-color="#f3e9e9"/><stop offset=".6" stop-color="#fffbf6"/><stop offset="1" stop-color="#e1cfd0"/></linearGradient>
+    <linearGradient id="pink" x2="1" y2="1"><stop stop-color="#ffdae3"/><stop offset=".5" stop-color="#efa8bc"/><stop offset="1" stop-color="#d985a1"/></linearGradient>
+    <linearGradient id="pen" x2="1"><stop stop-color="#a85375"/><stop offset=".3" stop-color="#fac6da"/><stop offset=".5" stop-color="#fff1f6"/><stop offset=".75" stop-color="#f1b3cd"/><stop offset="1" stop-color="#ac5f82"/></linearGradient>
+    <linearGradient id="leaf"><stop stop-color="#203d15"/><stop offset=".5" stop-color="#638b35"/><stop offset="1" stop-color="#a4b76b"/></linearGradient>
+    <filter id="shadow" x="-.5" y="-.5" width="2" height="2"><feDropShadow dx="8" dy="14" stdDeviation="13" flood-color="#725441" flood-opacity=".22"/></filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+    <pattern id="lines" width="330" height="38" patternUnits="userSpaceOnUse"><path d="M0 37H330" fill="none" stroke="#bab9cc" stroke-width="1"/></pattern>
+    <g id="sprig" fill="url(#leaf)" stroke="#7b9450" stroke-width="3">
+      <path d="M0 0Q35 150 8 340" fill="none"/>
+      <ellipse cx="-25" cy="45" rx="25" ry="56" transform="rotate(-47 -25 45)"/>
+      <ellipse cx="47" cy="89" rx="25" ry="56" transform="rotate(45 47 89)"/>
+      <ellipse cx="-20" cy="151" rx="27" ry="60" transform="rotate(-49 -20 151)"/>
+      <ellipse cx="49" cy="208" rx="27" ry="60" transform="rotate(43 49 208)"/>
+      <ellipse cx="-22" cy="272" rx="26" ry="55" transform="rotate(-48 -22 272)"/>
+    </g>
+    <g id="heart" fill="none" stroke="#e987a2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M0 23C-13 7-40-8-29-28C-18-44-2-25 0-15C5-31 24-45 33-26C43-6 13 15 0 23Z"/></g>
+  </defs>
+  <path fill="url(#desk)" d="M0 0H1080V1920H0Z"/>
+  <ellipse cx="555" cy="900" rx="590" ry="1060" fill="#fff9ef" opacity=".36"/>
+  <!-- An open mathematics notebook, cropped naturally along the left edge. -->
+  <g transform="translate(-190 565) rotate(16 150 410)" filter="url(#shadow)">
+    <path d="M0 0H280Q300 4 320 17Q340 4 360 0H600V860H362Q340 860 320 878Q300 860 280 860H0Z" fill="#cba9ba"/>
+    <path d="M3 0H281Q299 2 317 15V865Q298 847 278 847H3Z" fill="url(#paper)"/>
+    <path d="M323 15Q341 2 360 0H595V847H362Q341 847 323 865Z" fill="url(#paper)"/>
+    <path d="M317 16V860M323 16V860" stroke="#d1bdc4" stroke-width="2"/>
+    <path d="M20 55H298V813H20ZM343 55H578V813H343Z" fill="url(#lines)"/>
+    <g font-family="Georgia,serif" font-size="20" font-style="italic" fill="#7770a3" opacity=".75">
+      <text x="350" y="109">y = 2x + 7</text><text x="355" y="185">x² + y² = r²</text><text x="350" y="261">a² + b² = c²</text><text x="353" y="337">f(x) = 3x − 1</text><text x="351" y="413">∑ n = n(n+1)/2</text><text x="350" y="489">√49 = 7</text><text x="352" y="565">x = 12 ÷ 3</text><text x="350" y="641">π ≈ 3.14159</text><text x="354" y="717">45° + 45° = 90°</text>
+    </g>
+  </g>
+  <!-- Pink pen and pastel books frame the editable conversation. -->
+  <g transform="translate(55 1280) rotate(19)" filter="url(#shadow)">
+    <rect x="0" y="0" width="25" height="410" rx="12" fill="url(#pen)"/>
+    <path d="M3 405L12 451L22 405Z" fill="#d2b697"/><path d="M10 441L12 453L15 441Z" fill="#665447"/>
+    <rect x="2" y="6" width="21" height="95" rx="9" fill="#f8d3df"/><path d="M20 14V97" stroke="#bb8f9d" stroke-width="4"/>
+  </g>
+  <g transform="translate(917 1260) rotate(12)" filter="url(#shadow)">
+    <path d="M0 190H240V360H0Z" fill="#c2ccce"/><path d="M5 200H240V347H5Z" fill="#f7f1e5"/>
+    <path d="M-10 360H245V374H-10Z" fill="#b0bdc1"/>
+    <path d="M-18 60H250V202H-18Z" fill="#d9ccdf"/><path d="M-10 77H250V190H-10Z" fill="#f9f0ea"/>
+    <path d="M-25 55H255V76H-25ZM-25 188H255V205H-25Z" fill="#bcaac8"/>
+    <path d="M-33-90H255V66H-33Z" fill="url(#pink)"/><path d="M-25-70H255V49H-25Z" fill="#f4c8d5"/>
+    <path d="M-43-98H260V-72H-43ZM-43 44H260V67H-43Z" fill="#dfa2ba"/>
+    <text x="-12" y="8" font-family="Arial,sans-serif" font-size="29" fill="#815c6c" letter-spacing="3">MATHEMATICS</text>
+    <path d="M-5 96V176M0 96V176M5 96V176M15 217V332M20 217V332" stroke="#e2d9cc"/>
+  </g>
+  <g transform="translate(1000 -40) rotate(12)" filter="url(#shadow)">
+    <path d="M-23 100L-30-40" stroke="#ce8fa2" stroke-width="12"/><path d="M8 100L20-30" stroke="#c9b2ba" stroke-width="13"/><path d="M35 100L65-30" stroke="#dcaf89" stroke-width="13"/>
+    <path d="M-68 57L-51 210Q0 235 51 210L68 57Z" fill="url(#pink)"/><ellipse cx="0" cy="57" rx="68" ry="17" fill="#ecc3c9"/>
+  </g>
+  <g filter="url(#blur)" opacity=".85"><use href="#sprig" transform="translate(5 -45) rotate(-18)"/><use href="#sprig" transform="translate(-18 1390) rotate(-27)"/><use href="#sprig" transform="translate(1100 600) rotate(24)"/></g>
+  <!-- Loose brush lettering and doodles follow the supplied reference. -->
+  <g transform="rotate(-5 540 245)">
+    <path d="M204 129Q515 66 923 108L942 143L917 159L941 183L915 205L926 238Q584 217 167 284L188 251L171 230L197 210L182 186L208 164Z" fill="#f5b7cb" opacity=".8"/>
+    <path d="M186 264Q551 206 936 217" fill="none" stroke="#f6c3d3" stroke-width="24" stroke-linecap="round" opacity=".65"/>
+    <g font-family="Tahoma,Arial,sans-serif" font-weight="900" fill="#111" text-anchor="middle" direction="rtl">
+      <text x="563" y="226" font-size="86">من أحلى الرسائل</text>
+      <text x="559" y="351" font-size="86">اللي بتوصلني</text>
+    </g>
+    <path d="M379 395Q621 370 866 383M529 416Q687 391 836 405" fill="none" stroke="#df85a0" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <use href="#heart" transform="translate(125 317) rotate(-17)"/><use href="#heart" transform="translate(962 324) rotate(17) scale(1.1)"/>
+  <use href="#heart" transform="translate(1020 915) rotate(11) scale(.9)"/><use href="#heart" transform="translate(59 1731) rotate(-9) scale(.7)"/>
+  <g stroke="#171717" stroke-width="4" stroke-linecap="round"><path d="M205 123L172 90M231 98L220 52M177 154L137 140M927 423L949 451M959 407L994 428M945 1700L969 1660M976 1718L1014 1695"/></g>
+</svg>

@@ -25,10 +25,19 @@ export const templates = [
   { id: 'premium-left-blueprint', name: 'Sapphire Blueprint', mood: 'Fine geometry, midnight sapphire', bg: '#102b41', ink: '#e7e8de', accent: '#cfb17b' },
   { id: 'premium-left-parchment', name: 'The Scholar’s Letter', mood: 'Espresso, parchment & copper', bg: '#33261f', ink: '#f2dfc6', accent: '#c3a17c' },
   { id: 'premium-left-laurel', name: 'Laurel Signature', mood: 'Forest green, an engraved wreath', bg: '#102f27', ink: '#f1e5cc', accent: '#c1ad73' },
+  { id: 'pink-whatsapp', name: 'Sweet Messages', mood: 'من أحلى الرسائل اللي بتوصلني', bg: '#fff0e5', ink: '#161616', accent: '#e69bb0' },
 ] as const;
 export type Template = typeof templates[number];
-export type StoryPage = { lines: string[]; size: number; rtl: boolean };
-const feedbackFont = (size: number, rtl: boolean) => `${size}px ${rtl ? 'Amiri' : '"DM Sans"'}`;
+export type MessageInput = { text: string; outgoing?: boolean };
+export type StoryMessage = { lines: string[]; size: number; rtl: boolean; time?: string; outgoing?: boolean };
+export type StoryPage = StoryMessage & { messages?: StoryMessage[] };
+export const FEEDBACK_WIDTH = 770;
+export const FEEDBACK_HEIGHT = 600;
+export const FEEDBACK_LINE_HEIGHT = 1.42;
+export const FEEDBACK_MIN_SIZE = 36;
+export const formatMessageTime = (date = new Date()) => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date);
+export const messageHeight = (message: StoryMessage) => message.lines.length * message.size * FEEDBACK_LINE_HEIGHT + (message.outgoing ? 80 : 126);
+export const feedbackFont = (size: number, rtl: boolean) => `400 ${size}px ${rtl ? 'Tahoma, Arial, sans-serif' : 'Arial, sans-serif'}`;
 // Segments remain in logical order. The browser performs shaping and bidi.
 export function wrapText(ctx: CanvasRenderingContext2D, text: string, size: number, width: number): string[] {
   ctx.font = feedbackFont(size, /[\u0600-\u06ff]/u.test(text));
@@ -51,20 +60,60 @@ export function wrapText(ctx: CanvasRenderingContext2D, text: string, size: numb
   }
   return result.length ? result : [''];
 }
-export function paginate(text: string, _portrait = false): StoryPage[] {
+export function paginate(text: string, _portrait = false, area = 760): StoryPage[] {
   const ctx = document.createElement('canvas').getContext('2d')!;
   const rtl = /[\u0600-\u06ff]/u.test(text);
-  const available = 760;
-  for (let size = 64; size >= 42; size -= 2) {
-    const lines = wrapText(ctx, text, size, 790);
-    if (lines.length * size * 1.72 <= available) return [{ lines, size, rtl }];
+  // Reserve space for the message padding and timestamp on every template.
+  const available = area - 160;
+  const time = formatMessageTime();
+  for (let size = 42; size >= FEEDBACK_MIN_SIZE; size -= 2) {
+    const lines = wrapText(ctx, text, size, FEEDBACK_WIDTH);
+    if (lines.length * size * FEEDBACK_LINE_HEIGHT <= available) return [{ lines, size, rtl, time }];
   }
-  const lines = wrapText(ctx, text, 42, 790);
-  const capacity = Math.floor(available / (42 * 1.72));
+  const lines = wrapText(ctx, text, FEEDBACK_MIN_SIZE, FEEDBACK_WIDTH);
+  const capacity = Math.floor(available / (FEEDBACK_MIN_SIZE * FEEDBACK_LINE_HEIGHT));
   const pages: StoryPage[] = [];
-  for (let i = 0; i < lines.length; i += capacity) pages.push({ lines: lines.slice(i, i + capacity), size: 42, rtl });
+  for (let i = 0; i < lines.length; i += capacity) pages.push({ lines: lines.slice(i, i + capacity), size: FEEDBACK_MIN_SIZE, rtl, time });
   return pages;
 }
+/** Pack separate messages into the same safe area, splitting only when necessary. */
+export function paginateMessages(values: (string | MessageInput)[], area = 760): StoryPage[] {
+  const texts = values.map(value => typeof value === 'string' ? { text: value.trim(), outgoing: false } : { ...value, text: value.text.trim() }).filter(value => value.text);
+  if (texts.length <= 1) return paginate(texts[0]?.text || sample, false, area).map(page => ({ ...page, outgoing: texts[0]?.outgoing ?? false }));
+  const ctx = document.createElement('canvas').getContext('2d')!;
+  const time = formatMessageTime();
+  const gap = 16;
+  const makeMessage = ({ text, outgoing }: MessageInput, size: number): StoryMessage => ({
+    lines: wrapText(ctx, text, size, FEEDBACK_WIDTH), size, rtl: /[\u0600-\u06ff]/u.test(text), time, outgoing,
+  });
+  for (let size = 42; size >= FEEDBACK_MIN_SIZE; size -= 2) {
+    const messages = texts.map(text => makeMessage(text, size));
+    if (messages.reduce((height, message) => height + messageHeight(message), 0) + gap * (messages.length - 1) <= area) {
+      return [{ ...messages[0], messages }];
+    }
+  }
+  const pages: StoryPage[] = [];
+  let messages: StoryMessage[] = [];
+  let used = 0;
+  const flush = () => {
+    if (messages.length) pages.push({ ...messages[0], messages });
+    messages = []; used = 0;
+  };
+  const capacity = Math.floor((area - 160) / (FEEDBACK_MIN_SIZE * FEEDBACK_LINE_HEIGHT));
+  for (const text of texts) {
+    const message = makeMessage(text, FEEDBACK_MIN_SIZE);
+    for (let i = 0; i < message.lines.length; i += capacity) {
+      const part = { ...message, lines: message.lines.slice(i, i + capacity) };
+      const height = messageHeight(part);
+      if (messages.length && used + gap + height > area) flush();
+      used += (messages.length ? gap : 0) + height;
+      messages.push(part);
+    }
+  }
+  flush();
+  return pages;
+}
+
 export async function loadFonts() {
   await Promise.all([document.fonts.load('64px Amiri', 'شكراً تيماء الرياضيات'), document.fonts.load('64px Amiri', 'Mathematics 2026'), document.fonts.load('500 90px "Cormorant Garamond"', 'Timaa Al Ghoul'), document.fonts.load('500 23px "DM Sans"'), document.fonts.load('64px "DM Sans"')]);
   await document.fonts.ready;

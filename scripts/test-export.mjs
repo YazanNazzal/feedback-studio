@@ -8,13 +8,13 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, ac
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 try {
-  await page.goto('http://localhost:5173');
+  await page.goto(process.env.TEST_URL ?? 'http://localhost:5173');
   await page.waitForFunction(() => document.querySelector('canvas.story')?.width === 1080);
   const arabic = 'شكراً مس تيماء على الشرح الواضح والمميز. ابنتي أصبحت تحب الرياضيات، وثقتها بنفسها تحسنت كثيراً. نقدر صبرك واهتمامك بكل طالبة. علامتها ٩٨٪ في امتحان Mathematics 2026 🤍';
   await page.getByRole('textbox', { name: 'Feedback' }).fill(arabic);
   await page.waitForTimeout(100);
   const names = await page.evaluate(async () => (await import('/src/renderer.ts')).templates.map(t => t.name));
-  assert.equal(names.length, 23);
+  assert.equal(names.length, 24);
   for (const name of names) {
     await page.getByRole('button', { name, exact: true }).click();
     await page.waitForTimeout(80);
@@ -30,12 +30,12 @@ try {
     assert.equal(png.toString('base64'), preview, `${name}: export differs from preview`);
   }
   const result = await page.evaluate(async () => {
-    const { paginate, wrapText, sample, loadFonts } = await import('/src/renderer.ts');
+    const { paginate, wrapText, sample, loadFonts, FEEDBACK_WIDTH, FEEDBACK_MIN_SIZE } = await import('/src/renderer.ts');
     await loadFonts();
     const text = Array.from({ length: 40 }, (_, i) => `${i + 1}. ${sample}`).join('\n');
     const pages = paginate(text);
     const context = document.createElement('canvas').getContext('2d');
-    const all = wrapText(context, text, 42, 790);
+    const all = wrapText(context, text, FEEDBACK_MIN_SIZE, FEEDBACK_WIDTH);
     const portraitPages = paginate(text, true);
     const english = paginate('Thank you for making mathematics enjoyable and building our daughter’s confidence.');
     const token = 'مَرْحَباً'.repeat(200);
@@ -76,7 +76,7 @@ try {
   const portraitPreview = await page.locator('canvas.story').evaluate(canvas => canvas.toDataURL('image/png').split(',')[1]);
   assert.equal((await readFile('test-results/portrait-layout.png')).toString('base64'), portraitPreview);
   // Adding a portrait must leave the new templates' left artwork unobscured.
-  for (const name of names.slice(-5)) {
+  for (const name of names.slice(18, 23)) {
     await page.getByRole('button', { name, exact: true }).click();
     await page.waitForTimeout(80);
     await page.locator('canvas.story').evaluate(c => { globalThis.__leftPixels = c.getContext('2d').getImageData(0, 0, 525, 810).data; });

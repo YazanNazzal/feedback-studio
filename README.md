@@ -19,6 +19,8 @@ Add the original photograph at `public/assets/teacher-portrait.jpg` to include i
 
 ## Verification
 
+Feedback appears as dark incoming WhatsApp-style bubbles with white text, a lower-left tail, 12-hour timestamp (AM/PM), and heart reaction. Use **إضافة رسالة / Add message** to enter separate messages; each has its own bubble. Bubbles start on the left and size to their text. Short messages share a Story; longer conversations continue across numbered Stories with all text preserved. The editor supports adding and deleting individual messages on mobile and desktop. Run `node scripts/test-messages.mjs` to check conversation layout, text preservation, add/delete controls, mobile bounds, and PNG equality. Set `TEST_URL` to override the local preview address for this check or the export suite.
+
 ```sh
 npm run build
 npm run dev
@@ -29,7 +31,8 @@ Tests use installed Google Chrome through Playwright. The browser checks validat
 
 On browsers that support PNG file sharing, **Save / share image** opens the device share sheet with the current Story. On iPhone, choose **Save Image** to save to Photos. Multi-page feedback can be saved one Story at a time using the preview arrows; Download PNG still exports every page. Sharing needs HTTPS (or localhost) and browser support; unsupported browsers keep the normal download button. Images are prepared before the tap to preserve user activation. Run `node scripts/test-share.mjs` to verify shared PNG equality, activation, page changes, cancellation, and fallback with a mocked share API in Chrome. The actual iPhone share sheet requires device testing.
 
-Run `node scripts/test-alignment.mjs` for pixel-based centering checks using Arabic, English, mixed text, punctuation, and emoji. Feedback uses measured widths and left anchors to avoid reliance on Canvas center alignment. WebKit documented a center-alignment issue with complex-shaped text in its [Safari Technology Preview 246 release notes](https://webkit.org/blog/18128/release-notes-for-safari-technology-preview-246/). The application requires no Windows components. This check uses installed Chrome; direct testing on an iPhone remains separate.
+Run `node scripts/test-alignment.mjs` for pixel-based left-anchoring checks using Arabic, English, mixed text, punctuation, and emoji. Feedback uses measured widths and left anchors to avoid reliance on Canvas center alignment. WebKit documented a center-alignment issue with complex-shaped text in its [Safari Technology Preview 246 release notes](https://webkit.org/blog/18128/release-notes-for-safari-technology-preview-246/). The application requires no Windows components. This check uses installed Chrome; direct testing on an iPhone remains separate.
+
 
 
 

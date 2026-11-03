@@ -1,14 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDownToLine, ArrowRight, Check, ChevronLeft, ChevronRight, ImagePlus, Share2, Sparkles } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Check, ChevronLeft, ChevronRight, ImagePlus, Plus, Trash2, Share2, Sparkles } from 'lucide-react';
 import '@fontsource/amiri/400.css';
 import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/600.css';
 import './style.css';
-import { loadFonts, paginate, sample, templates } from './renderer';
+import { loadFonts, paginate, paginateMessages, sample, templates } from './renderer';
 import { drawStory, loadStoryAssets } from './art';
+import { STATIONERY_CHAT_HEIGHT } from './stationery';
 import type { StoryPage, Template } from './renderer';
 
 function Story({ template, page, index, count, phone, portrait, thumbnail = false }: {template: Template; page: StoryPage; index: number; count: number; phone: boolean; portrait?: HTMLImageElement; thumbnail?: boolean}) {
@@ -17,8 +18,10 @@ function Story({ template, page, index, count, phone, portrait, thumbnail = fals
   return <canvas ref={ref} className={thumbnail ? 'thumbnail' : 'story'} aria-label={`${template.name}, story ${index + 1} of ${count}`} role="img" />;
 }
 function App() {
-  const [text, setText] = useState('');
-  const [selected, setSelected] = useState(18);
+  const [messages, setMessages] = useState([{ id: 1, text: '', outgoing: false }]);
+  const nextMessageId = useRef(2);
+  const text = messages.map(message => message.text).join('\n').trim();
+  const [selected, setSelected] = useState(templates.length - 1);
   const [ready, setReady] = useState(false);
   const [phone, setPhone] = useState(true);
   const [portrait, setPortrait] = useState<HTMLImageElement>();
@@ -32,7 +35,7 @@ function App() {
     catch { return false; }
   });
   useEffect(() => { Promise.all([loadFonts(), loadStoryAssets()]).then(() => setReady(true)).catch(() => setError('Fonts could not load. Please refresh and try again.')); const image = new Image(); image.onload = () => setPortrait(image); image.src = `${import.meta.env.BASE_URL}assets/teacher-portrait.jpg`; }, []);
-  const pages = useMemo(() => ready ? paginate(text.trim() || sample) : [], [ready, text]);
+  const pages = useMemo(() => ready ? paginateMessages(messages, templates[selected].id === 'pink-whatsapp' ? STATIONERY_CHAT_HEIGHT : 760) : [], [ready, messages, selected]);
   const thumbnailPage = useMemo(() => ready ? paginate(sample)[0] : undefined, [ready]);
   const current = Math.min(pageIndex, pages.length - 1);
   const activePortrait = showPortrait ? portrait : undefined;
@@ -91,8 +94,13 @@ function App() {
       <div className="workspace">
         <section className="editor">
           <div className="section-title"><span className="step">01</span><h2>Paste your feedback</h2><span className="hint">Arabic or English</span></div>
-          <textarea aria-label="Feedback" dir="auto" value={text} onChange={e => { setText(e.target.value); setPageIndex(0); }} placeholder={'الصقي كلماتهم الجميلة هنا…\nPaste their kind words here…'} />
-          <div className="textarea-footer"><button className="text-button" onClick={() => { setText(sample); setPageIndex(0); }}>Try an example <ArrowRight size={13}/></button><span>{text.length.toLocaleString()} characters</span></div>
+          <div className="messages-editor">{messages.map((message, index) => <div className="message-editor" key={message.id}>
+            <div className="message-editor-heading"><label htmlFor={`feedback-${message.id}`} dir="rtl">رسالة {index + 1}</label>{messages.length > 1 && <button className="remove-message" aria-label={`Delete message ${index + 1}`} onClick={() => { setMessages(previous => previous.filter(item => item.id !== message.id)); setPageIndex(0); }}><Trash2 size={15}/><span>حذف</span></button>}</div>
+            <div className="message-direction" role="group" aria-label={`Message ${index + 1} sender`} dir="rtl">{[{ outgoing: false, label: 'رسالة واردة' }, { outgoing: true, label: 'ردّي' }].map(option => <button key={String(option.outgoing)} type="button" aria-label={`${option.outgoing ? 'My reply' : 'Incoming'} ${index + 1}`} aria-pressed={message.outgoing === option.outgoing} onClick={() => { setMessages(previous => previous.map(item => item.id === message.id ? { ...item, outgoing: option.outgoing } : item)); setPageIndex(0); }}>{option.label}</button>)}</div>
+            <textarea id={`feedback-${message.id}`} aria-label={index === 0 ? 'Feedback' : `Feedback ${index + 1}`} dir="auto" autoFocus={index > 0} value={message.text} onChange={e => { const value = e.target.value; setMessages(previous => previous.map(item => item.id === message.id ? { ...item, text: value } : item)); setPageIndex(0); }} placeholder={'اكتبي رسالة الفيدباك هنا…\nPaste their kind words here…'} />
+          </div>)}</div>
+          <div className="message-add-actions"><button className="add-message" aria-label="Add message" onClick={() => { const id = nextMessageId.current++; setMessages(previous => [...previous, { id, text: '', outgoing: false }]); }}><Plus size={17}/><span>إضافة رسالة</span><span className="add-message-caption">Add message</span></button><button className="add-message add-reply" aria-label="Add my reply" onClick={() => { const id = nextMessageId.current++; setMessages(previous => [...previous, { id, text: '', outgoing: true }]); }}><Plus size={17}/><span>إضافة ردّي</span></button></div>
+          <div className="textarea-footer"><button className="text-button" onClick={() => { setMessages(previous => previous.map((message, index) => index === 0 ? { ...message, text: sample } : message)); setPageIndex(0); }}>Try an example <ArrowRight size={13}/></button><span>{text.length.toLocaleString()} characters</span></div>
           <div className="section-title templates-title"><span className="step">02</span><h2>Choose a feeling</h2><span className="hint">{templates.length} curated designs</span></div>
           <div className="template-grid">{templates.map((template, i) => <button key={template.id} className={`template-option ${selected === i ? 'selected' : ''}`} onClick={() => { setSelected(i); setPageIndex(0); }} aria-pressed={selected === i} aria-label={template.name}>
             <div className="mini-card" style={{background: template.bg}}>{thumbnailPage && <Story template={template} page={thumbnailPage} index={0} count={1} phone={phone} portrait={activePortrait} thumbnail/>}{selected === i && <span className="selected-badge"><Check size={11}/></span>}</div><strong>{template.name}</strong><span>{template.mood}</span>
@@ -114,3 +122,4 @@ function App() {
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+

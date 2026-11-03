@@ -7,7 +7,7 @@ for (const [name, engine, options] of [['chrome', chromium, { channel: 'chrome' 
   const browser = await engine.launch({ headless: true, ...options });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
-    await page.goto('http://localhost:5173');
+    await page.goto(process.env.TEST_URL ?? 'http://localhost:5173');
     await page.waitForFunction(() => document.querySelector('canvas.story')?.width === 1080);
     const results = await page.evaluate(async () => {
       const { drawFeedback } = await import('/src/feedback.ts');
@@ -28,8 +28,8 @@ for (const [name, engine, options] of [['chrome', chromium, { channel: 'chrome' 
     });
     for (const r of results) {
       assert(r.max > r.min, `${name}: text is missing`);
-      assert(Math.abs(r.center - 540) < 24, `${name}: ${r.value} is off-center at ${r.center}`);
-      assert(r.min >= 125 && r.max <= 955, `${name}: feedback exceeds the safe text region`);
+      assert(r.min >= 105 && r.min <= 135, `${name}: ${r.value} is not anchored to the left at ${r.min}`);
+      assert(r.max <= 972, `${name}: feedback exceeds the safe message region`);
     }
     await page.getByRole('button', { name: 'The Golden Orbit', exact: true }).click();
     await page.getByRole('textbox', { name: 'Feedback' }).fill('Thanks timaa❤️');
@@ -38,6 +38,6 @@ for (const [name, engine, options] of [['chrome', chromium, { channel: 'chrome' 
     await page.getByRole('button', { name: 'Download PNG', exact: true }).click();
     await (await pending).saveAs(`test-results/alignment-${name}.png`);
     await page.locator('canvas.story').screenshot({ path: `test-results/alignment-${name}-preview.png` });
-    console.log(`PASS ${name}: English, Arabic, mixed text, punctuation, and emoji stay centered and inside the feedback panel.`);
+    console.log(`PASS ${name}: English, Arabic, mixed text, punctuation, and emoji stay left-anchored and inside the feedback panel.`);
   } finally { await browser.close(); }
 }
