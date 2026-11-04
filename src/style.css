@@ -82,3 +82,53 @@ body footer { color: #aabaaa; }
   .preview-panel{max-width:410px;padding:16px;width:100%;border-radius:12px}.preview-heading{margin-bottom:14px}.preview-caption{gap:8px;font-size:11px}.preview-caption>span:last-child{font-size:8px}.page-controls{gap:14px}.page-controls button{width:44px;height:44px;display:grid;place-items:center}.export-section .download-button{min-height:50px;margin-top:0;margin-bottom:12px}.export-section .secondary-download{margin-top:12px}.export-note{font-size:10px;line-height:1.7}.save-note{font-size:12px;line-height:1.7;margin-bottom:16px}.pagination-note{font-size:12px;line-height:1.7}footer{padding-bottom:calc(20px + env(safe-area-inset-bottom));font-size:9px}
 }
 @media(max-width:360px){h1{font-size:32px}.mobile-navigation{padding:6px;gap:5px}.mobile-navigation button{font-size:12px}.mini-card{height:180px}.message-editor{padding:10px}.section-title .hint{font-size:10px}}
+
+/* Conversation folders keep each sender's text separate and actions contextual. */
+.mobile-intro{display:none}
+.editor-guidance{color:#bdccbf;font:13px/1.8 Tahoma,sans-serif;margin:0 0 18px}
+.message-direction{width:100%;margin-bottom:12px;padding:5px;gap:6px}
+.message-direction button{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;font-size:14px}
+.message-count{display:grid;place-items:center;min-width:23px;height:23px;border-radius:50%;background:#ffffff12;font:12px 'DM Sans',sans-serif}
+.message-editor-heading{direction:rtl}
+.message-editor.reply-editor{border-color:#6ca78a66}
+.portrait-settings{padding:20px;margin:26px 0 24px;border:1px solid #c3aa7440;border-radius:12px;background:#122a22}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-family:Tahoma,sans-serif}
+.settings-heading h2{font-size:15px}.settings-heading>span{font-size:12px;color:#b4c3b8}
+.portrait-choice{display:flex;gap:8px;background:#0b1b17;padding:5px;border-radius:9px}
+.portrait-choice button{flex:1;min-height:46px;border:0;border-radius:6px;background:transparent;color:#bdccbf;font:14px Tahoma,sans-serif}
+.portrait-choice button[aria-pressed=true]{background:#d7bd88;color:#17291e}
+.portrait-picker{display:flex;align-items:center;gap:16px;margin-top:18px}
+.portrait-miniature,.portrait-placeholder{width:72px;height:88px;flex-shrink:0;border-radius:8px;object-fit:cover;background:#203c30}
+.portrait-placeholder{display:grid;place-items:center;color:#d7bd88;border:1px dashed #bda47788}
+.portrait-picker>div{min-width:0}.portrait-picker p{margin:0 0 6px;color:#d7e0d7;font:13px/1.7 Tahoma,sans-serif}
+.portrait-settings .portrait-upload{position:relative;display:flex;align-items:center;gap:8px;width:fit-content;min-height:44px;padding:8px 0;cursor:pointer;color:#edce95;font:14px Tahoma,sans-serif}
+.portrait-upload:focus-within{outline:3px solid #ad9162;outline-offset:3px;border-radius:4px}
+.phone-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-top:18px;padding-top:14px;border-top:1px solid #c3aa742b;font:14px Tahoma,sans-serif;cursor:pointer;color:#d7e0d7}
+.phone-option input{width:21px;height:21px}
+@media(max-width:780px){
+  .desktop-intro{display:none}
+  .mobile-intro{display:block;padding:28px 0 24px}
+  .mobile-intro h1{max-width:none;margin:0 0 10px;font:400 32px/1.35 Amiri,serif;letter-spacing:0;color:#f5eee0}
+  .mobile-intro p{max-width:340px;margin:0;font:13px/1.9 Tahoma,sans-serif;color:#bdccbf}
+  .mobile-navigation{margin-bottom:24px;border-radius:10px;gap:4px;padding:6px;top:env(safe-area-inset-top,0px)}
+  .mobile-navigation button{min-height:48px;font-size:13px}
+  .messages-section .section-title .step{display:none}
+  .messages-section .section-title h2{font-size:18px}
+  .message-direction{margin-bottom:12px}
+  .message-direction button{font-size:14px;min-height:48px;padding:9px 8px}
+  .message-editor{padding:16px;background:#142e25;border-radius:10px;border:1px solid #c3aa7440}
+  .message-editor-heading{margin-bottom:10px;color:#e0c38c;font:14px Tahoma,sans-serif}
+  .message-editor textarea{height:174px;min-height:150px;padding:14px;font-size:16px;line-height:1.85;background:#0d221b;border-color:#c3aa7440;box-shadow:none}
+  .remove-message{color:#ccb8aa}.messages-editor{gap:16px}
+  .message-add-actions .add-message{min-height:48px;margin-top:16px;font-size:14px;background:transparent}
+  .textarea-footer{padding-top:6px;font:11px Tahoma,sans-serif;color:#bdccbf}
+  .textarea-footer .text-button{font:12px Tahoma,sans-serif}
+  .mobile-next{margin-top:16px;min-height:52px;background:#d7bd88;color:#17291e;border:0;font-size:15px}
+  .mobile-next svg{transform:rotate(180deg)}
+  .portrait-settings{margin:0 0 28px;padding:16px}
+  .template-grid{gap:22px 16px;padding:4px}.mini-card{height:clamp(170px,48vw,240px)}
+  .template-option strong{font-size:12px;margin-top:12px}
+  .preview-heading .eyebrow{letter-spacing:1px}.preview-panel{padding:14px}
+  .preview-caption{flex-wrap:wrap;line-height:1.6}
+  .export-section{padding-top:4px}
+}

@@ -21,12 +21,27 @@ function Story({ template, page, index, count, phone, portrait, thumbnail = fals
 function App() {
   const [messages, setMessages] = useState([{ id: 1, text: '', outgoing: false }]);
   const nextMessageId = useRef(2);
+  const [messageView, setMessageView] = useState(false);
+  const visibleMessages = messages.map((message, index) => ({ message, index })).filter(({ message }) => message.outgoing === messageView);
+  function chooseMessageView(outgoing: boolean) {
+    setMessageView(outgoing);
+    if (!messages.some(message => message.outgoing === outgoing)) {
+      const id = nextMessageId.current++;
+      setMessages(previous => [...previous, { id, text: '', outgoing }]);
+    }
+  }
+  function addMessage() {
+    const id = nextMessageId.current++;
+    setMessages(previous => [...previous, { id, text: '', outgoing: messageView }]);
+    requestAnimationFrame(() => document.getElementById(`feedback-${id}`)?.focus());
+  }
   const text = messages.map(message => message.text).join('\n').trim();
   const [selected, setSelected] = useState(templates.length - 1);
   const [ready, setReady] = useState(false);
   const [phone, setPhone] = useState(true);
   const [portrait, setPortrait] = useState<HTMLImageElement>();
-  const [showPortrait, setShowPortrait] = useState(true);
+  const [showPortrait, setShowPortrait] = useState(false);
+  useEffect(() => () => { if (portrait?.src.startsWith('blob:')) URL.revokeObjectURL(portrait.src); }, [portrait]);
   const [pageIndex, setPageIndex] = useState(0);
   const [mobileView, setMobileView] = useState<'messages' | 'design' | 'preview'>('messages');
   const mobileNavigation = useRef<HTMLElement>(null);
@@ -90,34 +105,41 @@ function App() {
   function choosePortrait(file?: File) {
     if (!file) return;
     const url = URL.createObjectURL(file); const image = new Image();
-    image.onload = () => { setPortrait(image); setShowPortrait(true); URL.revokeObjectURL(url); setError(''); };
+    image.onload = () => { setPortrait(image); setShowPortrait(true); setError(''); };
     image.onerror = () => { URL.revokeObjectURL(url); setError('Please choose a supported JPG, PNG, or WebP photograph.'); };
     image.src = url;
   }
   return <div className="app-shell">
     <header className="flex items-center justify-between"><a className="brand" href="./"><span className="monogram">T<span>AG</span></span><span>Timaa Al Ghoul<small>MATHEMATICS TEACHER</small></span></a><span className="studio-tag"><span /> FEEDBACK STUDIO</span></header>
     <main>
-      <div className="intro"><div className="eyebrow"><Sparkles size={14} /> A LITTLE APPRECIATION. BEAUTIFULLY SHARED.</div><h1>Kind words. <em>Beautiful stories.</em></h1><p>Turn meaningful feedback into something worth sharing.</p></div>
+      <div className="intro desktop-intro"><div className="eyebrow"><Sparkles size={14} /> A LITTLE APPRECIATION. BEAUTIFULLY SHARED.</div><h1>Kind words. <em>Beautiful stories.</em></h1><p>Turn meaningful feedback into something worth sharing.</p></div>
+      <div className="mobile-intro" dir="rtl"><h1>كلامهم الحلو، بتصميمك.</h1><p>أضيفي الرسائل وردودك، واختاري التصميم اللي بناسبك.</p></div>
       <nav ref={mobileNavigation} className="mobile-navigation" aria-label="خطوات التصميم" dir="rtl">{[{ id: 'messages' as const, label: 'الرسائل' }, { id: 'design' as const, label: 'التصميم' }, { id: 'preview' as const, label: 'المعاينة والحفظ' }].map(view => <button key={view.id} type="button" aria-pressed={mobileView === view.id} onClick={() => changeMobileView(view.id)}>{view.label}</button>)}</nav>
       <div className="workspace" data-mobile-view={mobileView}>
         <section className="editor">
           <div className="messages-section">
           <div className="section-title"><span className="step">01</span><h2>محادثاتك</h2><span className="hint">عربي أو إنجليزي</span></div>
-          <div className="messages-editor">{messages.map((message, index) => <div className="message-editor" key={message.id}>
-            <div className="message-editor-heading"><label htmlFor={`feedback-${message.id}`} dir="rtl">رسالة {index + 1}</label>{messages.length > 1 && <button className="remove-message" aria-label={`Delete message ${index + 1}`} onClick={() => { setMessages(previous => previous.filter(item => item.id !== message.id)); setPageIndex(0); }}><Trash2 size={15}/><span>حذف</span></button>}</div>
-            <div className="message-direction" role="group" aria-label={`Message ${index + 1} sender`} dir="rtl">{[{ outgoing: false, label: 'رسالة واردة' }, { outgoing: true, label: 'ردّي' }].map(option => <button key={String(option.outgoing)} type="button" aria-label={`${option.outgoing ? 'My reply' : 'Incoming'} ${index + 1}`} aria-pressed={message.outgoing === option.outgoing} onClick={() => { setMessages(previous => previous.map(item => item.id === message.id ? { ...item, outgoing: option.outgoing } : item)); setPageIndex(0); }}>{option.label}</button>)}</div>
-            <textarea id={`feedback-${message.id}`} aria-label={index === 0 ? 'Feedback' : `Feedback ${index + 1}`} dir="auto" autoFocus={index > 0} value={message.text} onChange={e => { const value = e.target.value; setMessages(previous => previous.map(item => item.id === message.id ? { ...item, text: value } : item)); setPageIndex(0); }} placeholder={'اكتبي رسالة الفيدباك هنا…\nPaste their kind words here…'} />
+          <div className="message-direction" role="group" aria-label="عرض الرسائل" dir="rtl">{[{ outgoing: false, label: 'الرسائل الواردة' }, { outgoing: true, label: 'ردودي' }].map(option => <button key={String(option.outgoing)} type="button" aria-label={option.outgoing ? 'My replies' : 'Incoming messages'} aria-pressed={messageView === option.outgoing} onClick={() => chooseMessageView(option.outgoing)}>{option.label}<span className="message-count">{messages.filter(message => message.outgoing === option.outgoing && message.text.trim()).length}</span></button>)}</div>
+          <p className="editor-guidance" dir="rtl">{messageView ? 'اكتبي ردّك على الرسالة. ردودك بتظهر باللون الأخضر.' : 'انسخي الرسائل اللي وصلتك، كل رسالة في خانة لوحدها.'}</p>
+          <div className="messages-editor">{visibleMessages.map(({ message, index }, visibleIndex) => <div className={`message-editor ${messageView ? 'reply-editor' : ''}`} key={message.id}>
+            <div className="message-editor-heading"><label htmlFor={`feedback-${message.id}`} dir="rtl">{messageView ? 'ردّي' : 'رسالة واردة'} {visibleIndex + 1}</label><button className="remove-message" aria-label={`Delete message ${index + 1}`} onClick={() => { setMessages(previous => visibleMessages.length > 1 ? previous.filter(item => item.id !== message.id) : previous.map(item => item.id === message.id ? { ...item, text: '' } : item)); setPageIndex(0); }}><Trash2 size={15}/><span>{visibleMessages.length > 1 ? 'حذف' : 'مسح'}</span></button></div>
+            <textarea id={`feedback-${message.id}`} aria-label={index === 0 ? 'Feedback' : `Feedback ${index + 1}`} dir="auto" value={message.text} onChange={e => { const value = e.target.value; setMessages(previous => previous.map(item => item.id === message.id ? { ...item, text: value } : item)); setPageIndex(0); }} placeholder={messageView ? 'اكتبي ردّك هون…' : 'الصقي الرسالة اللي وصلتك هون…'} />
           </div>)}</div>
-          <div className="message-add-actions"><button className="add-message" aria-label="Add message" onClick={() => { const id = nextMessageId.current++; setMessages(previous => [...previous, { id, text: '', outgoing: false }]); }}><Plus size={17}/><span>إضافة رسالة</span><span className="add-message-caption">Add message</span></button><button className="add-message add-reply" aria-label="Add my reply" onClick={() => { const id = nextMessageId.current++; setMessages(previous => [...previous, { id, text: '', outgoing: true }]); }}><Plus size={17}/><span>إضافة ردّي</span></button></div>
-          <div className="textarea-footer"><button className="text-button" onClick={() => { setMessages(previous => previous.map((message, index) => index === 0 ? { ...message, text: sample } : message)); setPageIndex(0); }}>Try an example <ArrowRight size={13}/></button><span>{text.length.toLocaleString()} characters</span></div>
+          <div className="message-add-actions"><button className={`add-message ${messageView ? 'add-reply' : ''}`} aria-label={messageView ? 'Add my reply' : 'Add message'} onClick={addMessage}><Plus size={17}/><span>{messageView ? 'إضافة ردّ آخر' : 'إضافة رسالة واردة'}</span></button></div>
+          <div className="textarea-footer" dir="rtl"><button className="text-button" onClick={() => { const id = visibleMessages[0]?.message.id; setMessages(previous => previous.map(message => message.id === id ? { ...message, text: messageView ? 'شكراً على كلامك الحلو، سعيدة بتقدّمك وفخورة فيكِ 🤍' : sample } : message)); setPageIndex(0); }}>جرّبي مثال <ArrowRight size={13}/></button><span>{messages.filter(message => message.text.trim()).length} رسائل بالمحادثة</span></div>
           <button className="mobile-next" onClick={() => changeMobileView('design')}>اختيار التصميم <ArrowRight size={17}/></button>
           </div>
           <div className="design-section">
+          <div className="portrait-settings" dir="rtl">
+            <div className="settings-heading"><h2>صورتك في التصميم</h2><span>اختياري</span></div>
+            <div className="portrait-choice" role="group" aria-label="الصورة في التصميم"><button type="button" aria-pressed={!showPortrait} onClick={() => setShowPortrait(false)}>بدون صورة</button><button type="button" aria-pressed={showPortrait} onClick={() => setShowPortrait(true)}>مع صورة</button></div>
+            {showPortrait && <div className="portrait-picker">{portrait ? <img src={portrait.src} alt="الصورة المختارة" className="portrait-miniature"/> : <span className="portrait-placeholder"><ImagePlus size={25}/></span>}<div><p>{portrait ? 'صورتك جاهزة للتصميم' : 'اختاري صورتك من المعرض'}</p><label className="portrait-upload"><ImagePlus size={17}/> {portrait ? 'تغيير الصورة' : 'اختيار صورة'}<input type="file" aria-label="Teacher portrait" accept="image/jpeg,image/png,image/webp" onChange={e => choosePortrait(e.target.files?.[0])}/></label></div></div>}
+            <label className="phone-option"><span>إظهار رقم الهاتف</span><input type="checkbox" aria-label="Include phone number" checked={phone} onChange={e => setPhone(e.target.checked)}/></label>
+          </div>
           <div className="section-title templates-title"><span className="step">02</span><h2>اختاري التمبلت</h2><span className="hint">{templates.length} تصميم</span></div>
           <div className="template-grid">{templates.map((template, i) => <button key={template.id} className={`template-option ${selected === i ? 'selected' : ''}`} onClick={() => { setSelected(i); setPageIndex(0); }} aria-pressed={selected === i} aria-label={template.name}>
             <div className="mini-card" style={{background: template.bg}}>{thumbnailPage && <Story template={template} page={thumbnailPage} index={0} count={1} phone={phone} portrait={activePortrait} thumbnail/>}{selected === i && <span className="selected-badge"><Check size={11}/></span>}</div><strong>{template.name}</strong><span>{template.mood}</span>
           </button>)}</div>
-          <div className="options"><label><input type="checkbox" aria-label="Include phone number" checked={phone} onChange={e => setPhone(e.target.checked)}/> إظهار رقم الهاتف</label>{portrait && <label><input type="checkbox" aria-label="Include portrait" checked={showPortrait} onChange={e => setShowPortrait(e.target.checked)}/> <span>Include portrait</span></label>}<label className="portrait-upload"><ImagePlus size={17}/> {portrait ? 'تغيير الصورة' : 'إضافة صورتك'}<input type="file" aria-label="Teacher portrait" accept="image/jpeg,image/png,image/webp" onChange={e => choosePortrait(e.target.files?.[0])}/></label></div>
           <button className="mobile-next" onClick={() => changeMobileView('preview')}>معاينة وحفظ الصورة <ArrowRight size={17}/></button>
           </div>
           <div className="export-section">

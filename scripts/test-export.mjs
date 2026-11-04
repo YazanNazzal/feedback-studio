@@ -68,8 +68,9 @@ try {
   await page.getByRole('button', { name: 'Download PNG', exact: true }).click();
   await (await englishDownload).saveAs('test-results/english.png');
   // Reuse a test export as a local image to exercise portrait loading and export.
+  await page.getByRole('button', { name: 'مع صورة', exact: true }).click();
   await page.locator('input[type=file]').setInputFiles('test-results/english.png');
-  await page.getByText('Include portrait', { exact: true }).waitFor();
+  await page.locator('.portrait-miniature').waitFor();
   const portraitDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PNG', exact: true }).click();
   await (await portraitDownload).saveAs('test-results/portrait-layout.png');
@@ -80,7 +81,7 @@ try {
     await page.getByRole('button', { name, exact: true }).click();
     await page.waitForTimeout(80);
     await page.locator('canvas.story').evaluate(c => { globalThis.__leftPixels = c.getContext('2d').getImageData(0, 0, 525, 810).data; });
-    await page.getByRole('checkbox', { name: 'Include portrait' }).uncheck();
+    await page.getByRole('button', { name: 'بدون صورة', exact: true }).click();
     await page.waitForTimeout(80);
     const changed = await page.locator('canvas.story').evaluate(c => {
       const pixels = c.getContext('2d').getImageData(0, 0, 525, 810).data;
@@ -90,7 +91,7 @@ try {
       return changed;
     });
     assert.equal(changed, 0, `${name}: portrait obscures the left artwork`);
-    await page.getByRole('checkbox', { name: 'Include portrait' }).check();
+    await page.getByRole('button', { name: 'مع صورة', exact: true }).click();
     await page.waitForTimeout(80);
     const bitmap = await page.locator('canvas.story').evaluate(c => c.toDataURL('image/png').split(',')[1]);
     const pending = page.waitForEvent('download');

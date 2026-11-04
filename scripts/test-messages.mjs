@@ -62,9 +62,20 @@ try {
   await page.getByRole('textbox', { name: 'Feedback', exact: true }).fill('شكراً من قلبي مس تيماء ❤️');
   await page.getByRole('button', { name: /Add message/ }).click();
   await page.getByRole('textbox', { name: 'Feedback 2', exact: true }).fill('بنتي صارت تحب الرياضيات وتستنى حصتك 🤍');
-  await page.getByRole('button', { name: 'Add my reply', exact: true }).click();
+  assert.equal(await page.getByRole('button', { name: 'Add my reply', exact: true }).count(), 0);
+  await page.getByRole('button', { name: 'My replies', exact: true }).click();
+  assert.equal(await page.getByRole('textbox').count(), 1);
+  assert.equal(await page.getByRole('textbox').inputValue(), '', 'Reply starts with its own blank text');
+  assert.equal(await page.getByRole('button', { name: 'Add message', exact: true }).count(), 0);
   await page.getByRole('textbox', { name: 'Feedback 3', exact: true }).fill('Thank you so much!');
-  assert.equal(await page.getByRole('button', { name: 'My reply 3', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'Incoming messages', exact: true }).click();
+  assert.equal(await page.getByRole('textbox', { name: 'Feedback', exact: true }).inputValue(), 'شكراً من قلبي مس تيماء ❤️');
+  assert.equal(await page.getByRole('textbox', { name: 'Feedback 2', exact: true }).inputValue(), 'بنتي صارت تحب الرياضيات وتستنى حصتك 🤍');
+  await page.getByRole('button', { name: 'My replies', exact: true }).click();
+  assert.equal(await page.getByRole('textbox').inputValue(), 'Thank you so much!', 'Switching folders preserves reply text');
+  await page.getByRole('button', { name: 'Add my reply', exact: true }).click();
+  assert.equal(await page.getByRole('textbox').count(), 2);
+  await page.getByRole('button', { name: 'Delete message 4', exact: true }).click();
   await page.waitForTimeout(150);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mobile layout must not scroll horizontally');
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -80,16 +91,28 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/messages-mobile.png', fullPage: true });
   await page.getByRole('button', { name: 'الرسائل', exact: true }).click();
+  await page.getByRole('button', { name: 'Incoming messages', exact: true }).click();
   await page.getByRole('button', { name: 'Delete message 2', exact: true }).click();
-  assert.equal(await page.getByRole('textbox').count(), 2);
-  assert.equal(await page.getByRole('textbox', { name: 'Feedback 2', exact: true }).inputValue(), 'Thank you so much!');
+  assert.equal(await page.getByRole('textbox').count(), 1);
   await page.getByRole('button', { name: 'Delete message 1', exact: true }).click();
   assert.equal(await page.getByRole('textbox').count(), 1);
-  assert.equal(await page.getByRole('textbox', { name: 'Feedback', exact: true }).inputValue(), 'Thank you so much!');
+  assert.equal(await page.getByRole('textbox', { name: 'Feedback', exact: true }).inputValue(), '');
+  await page.getByRole('button', { name: 'My replies', exact: true }).click();
+  assert.equal(await page.getByRole('textbox').inputValue(), 'Thank you so much!', 'Clearing incoming text does not alter replies');
   await page.getByRole('button', { name: 'التصميم', exact: true }).click();
   assert(await page.locator('.design-section').isVisible());
   assert(!await page.locator('.messages-section').isVisible());
   assert(!await page.locator('.preview-panel').isVisible());
+  assert.equal(await page.getByRole('button', { name: 'بدون صورة', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'مع صورة', exact: true }).click();
+  await page.locator('input[type=file]').setInputFiles('test-results/whatsapp-multiple.png');
+  await page.locator('.portrait-miniature').waitFor();
+  await page.waitForFunction(() => { const img = document.querySelector('.portrait-miniature'); return img?.complete && img.naturalWidth > 0; });
+  await page.screenshot({ path: 'test-results/mobile-design.png', fullPage: true });
+  await page.getByRole('button', { name: 'بدون صورة', exact: true }).click();
+  assert.equal(await page.locator('.portrait-picker').count(), 0);
+  await page.getByRole('button', { name: 'مع صورة', exact: true }).click();
+  assert.equal(await page.locator('.portrait-miniature').count(), 1, 'Hiding a photo keeps it available when re-enabled');
   await page.getByRole('button', { name: 'Sweet Messages', exact: true }).click();
   for (const width of [320, 360, 390, 430, 768]) {
     await page.setViewportSize({ width, height: 844 });
@@ -100,5 +123,7 @@ try {
       assert(targets.every(height => height >= 44), 'Mobile tabs must have comfortable touch targets');
     }
   }
+  await page.setViewportSize({ width: 844, height: 390 });
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Landscape must not overflow');
   console.log('PASS: multiple left-anchored messages, content-sized bubbles, Arabic/English/emoji, long-text preservation, safe bounds, add/delete, mobile layout, and exact PNG export.');
 } finally { await browser.close(); }
